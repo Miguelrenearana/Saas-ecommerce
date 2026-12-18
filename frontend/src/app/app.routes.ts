@@ -241,6 +241,13 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'reviews',
+            loadComponent: () =>
+              import('./features/admin/pages/admin-reviews-page.component').then(
+                (m) => m.AdminReviewsPageComponent,
+              ),
+          },
+          {
             path: 'promotions',
             loadComponent: () => import('./features/shared/pages/promotions-page.component').then((m) => m.PromotionsPageComponent),
           },

@@ -28,8 +28,9 @@ import {
 import { CatalogApiService } from '../../shared/services/catalog-api.service';
 import { AdminProvider } from '../models/admin-provider.model';
 import { AdminProviderService } from '../services/admin-provider.service';
+import { AdminReviewsPageComponent } from './admin-reviews-page.component';
 
-type CatalogTab = 'categories' | 'sizes' | 'colors' | 'seasons' | 'collections' | 'products';
+type CatalogTab = 'categories' | 'sizes' | 'colors' | 'seasons' | 'collections' | 'products' | 'reviews';
 
 interface VariantImageState {
   currentUrl: string | null;
@@ -45,6 +46,7 @@ const CATALOG_TAB_LABELS: Record<CatalogTab, string> = {
   seasons: 'Temporadas',
   collections: 'Colecciones',
   products: 'Productos',
+  reviews: 'Reseñas',
 };
 
 const CATALOG_CREATE_LABELS: Record<CatalogTab, string> = {
@@ -54,6 +56,7 @@ const CATALOG_CREATE_LABELS: Record<CatalogTab, string> = {
   seasons: 'Crear temporada',
   collections: 'Crear colección',
   products: 'Crear producto',
+  reviews: '',
 };
 
 @Component({
@@ -66,6 +69,7 @@ const CATALOG_CREATE_LABELS: Record<CatalogTab, string> = {
     HlmInput,
     HlmTable,
     AdminActionMenuComponent,
+    AdminReviewsPageComponent,
     ModalFormularioComponent,
     ModalLecturaComponent,
     TablePaginationComponent,
@@ -256,7 +260,7 @@ export class AdminCatalogPageComponent {
     void this.loadData();
   }
 
-  protected readonly tabs: CatalogTab[] = ['products', 'categories', 'sizes', 'colors', 'seasons', 'collections'];
+  protected readonly tabs: CatalogTab[] = ['products', 'categories', 'sizes', 'colors', 'seasons', 'collections', 'reviews'];
 
   protected selectTab(tab: string): void {
     this.activeTab.set(tab as CatalogTab);
@@ -265,6 +269,7 @@ export class AdminCatalogPageComponent {
   }
 
   protected async openModal(tab: CatalogTab): Promise<void> {
+    if (tab === 'reviews') return;
     this.closeMenu();
     this.activeTab.set(tab);
     this.modalMode.set('create');

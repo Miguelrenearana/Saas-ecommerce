@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -19,9 +20,14 @@ import {
   CatalogProductVariant,
   VariantMultiBranchAvailability,
 } from '../../shared/models/catalog.model';
+import {
+  FitFeedback,
+  ProductReviewsPayload,
+} from '../../shared/models/review.model';
 import { CatalogApiService } from '../../shared/services/catalog-api.service';
 import { CartApiService } from '../../shared/services/cart-api.service';
 import { ChatbotUiService } from '../../shared/services/chatbot-ui.service';
+import { ReviewApiService } from '../../shared/services/review-api.service';
 import { VirtualTryOnComponent } from '../../shared/components/virtual-try-on.component';
 import { DetectorRopaComponent } from '../../shared/components/detector-ropa.component';
 import { DetectorMediapipeComponent } from '../../shared/components/detector-mediapipe.component';
@@ -31,6 +37,7 @@ import { DetectorMediapipeComponent } from '../../shared/components/detector-med
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     RouterLink,
     NgIcon,
     HlmButton,
@@ -49,6 +56,7 @@ export class ProductDetailPageComponent {
   private readonly api = inject(CatalogApiService);
   private readonly cartApi = inject(CartApiService);
   private readonly chatbotUi = inject(ChatbotUiService);
+  private readonly reviewApi = inject(ReviewApiService);
 
   protected readonly product = signal<CatalogProduct | null>(null);
   protected readonly sizes = signal<CatalogNameItem[]>([]);
@@ -61,6 +69,28 @@ export class ProductDetailPageComponent {
   protected readonly showAvailabilityModal = signal(false);
   protected readonly loadingAvailability = signal(false);
   protected readonly availabilityData = signal<VariantMultiBranchAvailability | null>(null);
+
+  // Estado de Reseñas y Reputación (CU26)
+  protected readonly reviewsData = signal<ProductReviewsPayload | null>(null);
+  protected readonly loadingReviews = signal(false);
+  protected readonly showReviewForm = signal(false);
+  protected readonly submittingReview = signal(false);
+  protected readonly reviewRating = signal<number>(0);
+  protected readonly hoverRating = signal<number>(0);
+  protected readonly reviewFitFeedback = signal<FitFeedback | null>(null);
+  protected readonly reviewComment = signal<string>('');
+  protected readonly starScale = [1, 2, 3, 4, 5];
+  protected readonly fitOptions: Array<{ value: FitFeedback; label: string }> = [
+    { value: 'tight', label: 'Ajustado' },
+    { value: 'true_to_size', label: 'Fiel a la talla' },
+    { value: 'loose', label: 'Holgado' },
+  ];
+
+  protected readonly canSubmitReview = computed(() => {
+    const rating = this.reviewRating();
+    const commentLen = this.reviewComment().length;
+    return !this.submittingReview() && rating >= 1 && rating <= 5 && commentLen <= 500;
+  });
 
   constructor() {
     this.chatbotUi.requestClose();
@@ -174,6 +204,107 @@ export class ProductDetailPageComponent {
     void this.router.navigateByUrl(this.origin());
   }
 
+  protected toggleReviewForm(): void {
+    this.showReviewForm.update((open) => !open);
+  }
+
+  protected selectReviewRating(star: number): void {
+    this.reviewRating.set(star);
+  }
+
+  protected setHoverRating(star: number): void {
+    this.hoverRating.set(star);
+  }
+
+  protected selectFitFeedback(value: FitFeedback): void {
+    this.reviewFitFeedback.update((current) => (current === value ? null : value));
+  }
+
+  protected roundRating(value: number): number {
+    return Math.round(value);
+  }
+
+  protected fitLabel(fit: FitFeedback | null | undefined): string {
+    if (fit === 'tight') return 'Ajustado';
+    if (fit === 'true_to_size') return 'Fiel a la talla';
+    if (fit === 'loose') return 'Holgado';
+    return 'Sin especificar';
+  }
+
+  protected fitBadgeClass(fit: FitFeedback | null | undefined): string {
+    if (fit === 'tight') return 'bg-amber-50 text-amber-800 border-amber-200';
+    if (fit === 'true_to_size') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+    if (fit === 'loose') return 'bg-sky-50 text-sky-800 border-sky-200';
+    return 'bg-slate-100 text-slate-600 border-slate-200';
+  }
+
+  protected async submitReview(): Promise<void> {
+    const currentProduct = this.product();
+    if (!currentProduct || !this.canSubmitReview()) {
+      return;
+    }
+
+    this.submittingReview.set(true);
+    try {
+      const res = await firstValueFrom(
+        this.reviewApi.createReview(currentProduct.id, {
+          rating: this.reviewRating(),
+          fit_feedback: this.reviewFitFeedback(),
+          comment: this.reviewComment().trim() || null,
+        }),
+      );
+
+      toast.success(res.message || 'Reseña publicada exitosamente.');
+
+      if (res.data) {
+        const created = res.data.review;
+        const summary = res.data.summary;
+        const existingReviews = this.reviewsData()?.reviews ?? [];
+        this.reviewsData.set({
+          product_id: summary.product_id,
+          average_rating: summary.average_rating,
+          total_reviews: summary.total_reviews,
+          fit_summary: summary.fit_summary,
+          reviews: [
+            {
+              id: created.id,
+              user_name: created.user_name,
+              rating: created.rating,
+              fit_feedback: created.fit_feedback,
+              comment: created.comment,
+              created_at: created.created_at,
+            },
+            ...existingReviews,
+          ],
+        });
+      } else {
+        await this.loadReviews(currentProduct.id);
+      }
+
+      this.reviewRating.set(0);
+      this.hoverRating.set(0);
+      this.reviewFitFeedback.set(null);
+      this.reviewComment.set('');
+      this.showReviewForm.set(false);
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'No se pudo publicar tu reseña.'));
+    } finally {
+      this.submittingReview.set(false);
+    }
+  }
+
+  private async loadReviews(productId: string): Promise<void> {
+    this.loadingReviews.set(true);
+    try {
+      const res = await firstValueFrom(this.reviewApi.getProductReviews(productId));
+      this.reviewsData.set(res.data ?? null);
+    } catch {
+      this.reviewsData.set(null);
+    } finally {
+      this.loadingReviews.set(false);
+    }
+  }
+
   private async loadProduct(): Promise<void> {
     try {
       const productId = this.route.snapshot.paramMap.get('productId');
@@ -191,6 +322,7 @@ export class ProductDetailPageComponent {
       this.selectedVariantId.set(productResponse.data?.variants?.[0]?.id ?? null);
       this.sizes.set(sizes.data ?? []);
       this.colors.set(colors.data ?? []);
+      void this.loadReviews(productId);
     } catch (error) {
       toast.error(getErrorMessage(error, 'No se pudo cargar el producto.'));
     } finally {

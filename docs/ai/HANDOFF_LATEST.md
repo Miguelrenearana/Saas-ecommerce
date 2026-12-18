@@ -1,5 +1,17 @@
 # HANDOFF LATEST — FASHIONSTORE SAAS MULTITENANT
 
+## Estado de Relevo Operativo al 17/12/2026 (CU26 y CU27: Reseñas Verificadas, Reputación de Prendas y Moderación Multitenant)
+
+- **Última Sesión (17/12/2026):** [`docs/ai/sessions/2026-12-17-cu26-cu27-product-reviews-moderation.md`](file:///d:/Proyectos%20si%202/SEGUNDO%20PARCIAL%20SI2/ecommerce-SI2/docs/ai/sessions/2026-12-17-cu26-cu27-product-reviews-moderation.md).
+- **Hitos de la Sesión:**
+  - **Base de Datos y Migración Alembic `0045`:** Creado ENUM `public.fitfeedbackenum` (`tight`, `true_to_size`, `loose`) y tabla `public.product_reviews` con FKs estrictas, `CheckConstraint` (rating 1–5), `UniqueConstraint` `(tenant_id, product_id, user_id)` e índice B-Tree compuesto `idx_product_reviews_tenant_product (tenant_id, product_id, is_visible)`. Migración aplicada (`alembic upgrade head`: `0044 -> 0045`).
+  - **Backend `p2_gestion_productos_catalogo`:** Implementados modelo `ProductReview`, schemas Pydantic (`review_schema.py`), `ReviewService` (`review_service.py`) y rutas REST (`review_routes.py`) cumpliendo RN-19 (compra verificada en `orders` `paid` o `sales` `completed`), RN-20 (unicidad `409` y validación de rango/longitud), RN-21 (moderación por borrado lógico con `moderation_reason`, `moderated_by`, `updated_at` y recálculo dinámico) y RNF-02 (aislamiento multitenant estricto).
+  - **Endpoints REST:** `GET /api/products/{product_id}/reviews`, `POST /api/products/{product_id}/reviews`, `GET /api/admin/reviews` y `PATCH /api/admin/reviews/{review_id}/visibility`.
+  - **Frontend Web Angular 21:** Creado `ReviewApiService` y modelos TS; añadido bloque de reputación, tendencia de calce, formulario interactivo y lista de reseñas en `ProductDetailPageComponent`; creado `AdminReviewsPageComponent` e integrado como pestaña **"Reseñas"** en `AdminCatalogPageComponent` (y ruta `/app/admin/reviews`) con filtros, métricas, modal de ocultamiento y restauración.
+  - **Verificación:** `pytest tests/test_reviews_cu26_cu27.py -v` 4/4 PASSED (CP-CU26-01, CP-CU26-02, CP-CU27-01, CP-CU27-02) y `npm run build` en Angular 0 errores.
+
+---
+
 ## Estado de Relevo Operativo al 17/11/2026 (Aislamiento Multitenant Estricto en Catálogo y Filtros de Sucursal por Rol y Tenant)
 
 - **Última Sesión (17/11/2026):** [`docs/ai/sessions/2026-11-17-multitenant-catalog-branch-filtering.md`](file:///c:/Users/PERSONAL/ecommerce-SI2/docs/ai/sessions/2026-11-17-multitenant-catalog-branch-filtering.md).

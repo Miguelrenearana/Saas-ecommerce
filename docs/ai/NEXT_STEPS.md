@@ -32,6 +32,8 @@
 - [x] **`CU23` – Predecir Demanda de Ropa por Talla (ML Supervisado)** (`p6_inteligencia_analitica` + Angular PWA)
 - [x] **`CU24` – Segmentar Clientes con K-Means (ML No Supervisado - RFM+D)** (`p6_inteligencia_analitica`)
 - [x] **`CU25` – Visualizar Dashboard Ejecutivo con KPIs y Métricas ML** (`p6_inteligencia_analitica`)
+- [x] **`CU26` – Publicar Reseña y Calificación de Prenda Comprada** (`p2_gestion_productos_catalogo` + Angular PWA)
+- [x] **`CU27` – Moderar Reseñas y Consultar Reputación de Prendas** (`p2_gestion_productos_catalogo` + Angular PWA)
 
 ---
 

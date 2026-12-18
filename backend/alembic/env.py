@@ -9,6 +9,7 @@ from app.models.notification import DeviceToken, Notification  # noqa: F401
 from app.models.company import Company  # noqa: F401
 from app.models.plan import Plan  # noqa: F401
 from app.models.subscription import Subscription  # noqa: F401
+from app.models.product_review import ProductReview  # noqa: F401
 from app.core.config import settings
 
 from alembic import context

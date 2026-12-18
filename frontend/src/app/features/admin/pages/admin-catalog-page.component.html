@@ -18,12 +18,16 @@
       }
     </div>
 
-    <div class="flex items-center gap-2 justify-start lg:justify-end">
-      <button hlmBtn type="button" (click)="openModal(activeTab())">{{ createLabel(activeTab()) }}</button>
-    </div>
+    @if (activeTab() !== 'reviews') {
+      <div class="flex items-center gap-2 justify-start lg:justify-end">
+        <button hlmBtn type="button" (click)="openModal(activeTab())">{{ createLabel(activeTab()) }}</button>
+      </div>
+    }
   </div>
 
-  @if (activeTab() === 'categories') {
+  @if (activeTab() === 'reviews') {
+    <app-admin-reviews-page [products]="products()" />
+  } @else if (activeTab() === 'categories') {
     <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
       <table hlmTable class="w-full text-left text-sm">
         <thead class="bg-primary text-xs font-extrabold uppercase tracking-wide text-slate-950">
