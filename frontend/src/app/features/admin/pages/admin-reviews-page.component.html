@@ -1,4 +1,11 @@
 <section class="space-y-4">
+  @if (!embedded) {
+    <header>
+      <h1 class="text-2xl font-semibold">Reseñas y Reputación</h1>
+      <p class="text-sm text-slate-500">Modera las reseñas de clientes verificados y consulta la reputación de tus prendas.</p>
+    </header>
+  }
+
   <!-- Tarjetas de Métricas de Reputación (CU27) -->
   @if (metrics(); as m) {
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -262,7 +269,7 @@
       </div>
     }
 
-    <div modal-footer class="flex items-center justify-end gap-2">
+    <div modal-footer class="flex items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/50 px-6 py-4 rounded-b-2xl">
       <button
         type="button"
         (click)="closeHideModal()"

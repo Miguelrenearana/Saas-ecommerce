@@ -224,6 +224,7 @@ export class AppShellComponent {
             title: 'Catálogo y Productos',
             items: [
               { label: 'Catálogo', route: '/app/admin/catalog', icon: 'lucidePackageSearch' },
+              { label: 'Reseñas', route: '/app/admin/reviews', icon: 'lucideSparkles' },
               { label: 'Promociones', route: '/app/admin/promotions', icon: 'lucideTicket' },
             ],
           },

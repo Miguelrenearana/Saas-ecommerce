@@ -571,11 +571,11 @@ export class AdminCatalogPageComponent {
     return this.variantsArray().controls;
   }
 
-  protected productVariants(product: CatalogProduct): CatalogProductVariant[] {
-    return product.variants ?? [];
+  protected productVariants(product: CatalogProduct | null | undefined): CatalogProductVariant[] {
+    return product?.variants ?? [];
   }
 
-  protected primaryVariant(product: CatalogProduct): CatalogProductVariant | null {
+  protected primaryVariant(product: CatalogProduct | null | undefined): CatalogProductVariant | null {
     return this.productVariants(product)[0] ?? null;
   }
 

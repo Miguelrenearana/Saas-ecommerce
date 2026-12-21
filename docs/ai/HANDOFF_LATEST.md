@@ -1,5 +1,15 @@
 # HANDOFF LATEST — FASHIONSTORE SAAS MULTITENANT
 
+## Estado de Relevo Operativo al 20/12/2026 (Fix de Renderizado en Catálogo Admin y Acceso Directo a Reseñas CU27)
+
+- **Última Sesión (20/12/2026):** [`docs/ai/sessions/2026-12-20-fix-admin-catalog-null-crash.md`](file:///d:/Proyectos%20si%202/SEGUNDO%20PARCIAL%20SI2/ecommerce-SI2/docs/ai/sessions/2026-12-20-fix-admin-catalog-null-crash.md).
+- **Hitos de la Sesión:**
+  - **Causa Raíz Resuelta (`AdminCatalogPageComponent`):** Corregido el `TypeError: Cannot read properties of null (reading 'variants')` causado por la evaluación inmediata de `<ng-content />` dentro de `<app-modal-lectura>` cuando `viewProduct` era `null`. Protegidos ambos modales (`@if (viewProduct; as vp)` y `@if (modalOpen() && modalMode() !== 'view')`) y hechos null-safe `productVariants()` y `primaryVariant()`.
+  - **Acceso Dual a CU27:** El administrador ahora puede gestionar reseñas tanto desde **Catálogo → pestaña Reseñas** (`/app/admin/catalog`) como desde el nuevo enlace directo **Reseñas** (`/app/admin/reviews`) en el menú lateral.
+  - **Compilación Frontend:** `npx tsc --noEmit --skipLibCheck` y `npm run build` aprobados con **0 errores y 0 warnings**.
+
+---
+
 ## Estado de Relevo Operativo al 17/12/2026 (CU26 y CU27: Reseñas Verificadas, Reputación de Prendas y Moderación Multitenant)
 
 - **Última Sesión (17/12/2026):** [`docs/ai/sessions/2026-12-17-cu26-cu27-product-reviews-moderation.md`](file:///d:/Proyectos%20si%202/SEGUNDO%20PARCIAL%20SI2/ecommerce-SI2/docs/ai/sessions/2026-12-17-cu26-cu27-product-reviews-moderation.md).

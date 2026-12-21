@@ -33,6 +33,8 @@ export class AdminReviewsPageComponent implements OnInit {
   private readonly reviewApi = inject(ReviewApiService);
   private readonly catalogApi = inject(CatalogApiService);
 
+  @Input() embedded = false;
+
   /**
    * Lista opcional de prendas inyectada desde el contenedor de Catálogo;
    * si el componente se abre de forma independiente (/app/admin/reviews), las carga automáticamente.
